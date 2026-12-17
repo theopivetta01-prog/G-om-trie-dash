@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOUNDBOARD - 50 Sons</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f0f1a;color:#fff;font-family:Arial;text-align:center;padding:15px}
+h1{font-size:32px;margin:10px}h1 span{color:#ffcc00}
+p{color:#aaa}.cat{background:#1e1e35;padding:15px;border-radius:20px;margin:15px 0;text-align:left}
+.cat h2{margin:0 0 10px;font-size:20px}.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+button{border:0;border-radius:12px;padding:14px 5px;font-size:14px;font-weight:bold;cursor:pointer;color:#fff;background:#2a2a4a}
+button:active{transform:scale(.92)} .c1 button{background:#e74c3c}.c2 button{background:#3498db}.c3 button{background:#2ecc71}.c4 button{background:#9b59b6}.c5 button{background:#f39c12}
+</style></head><body>
+<h1>🔊 SOUND<span>BOARD</span></h1><p>50 sons - Appuie pour jouer !</p>
+
+<div class="cat c1"><h2>🥁 Batterie</h2><div class="grid" id="drums"></div></div>
+<div class="cat c2"><h2>🎮 Gaming</h2><div class="grid" id="game"></div></div>
+<div class="cat c3"><h2>😂 Meme / Fun</h2><div class="grid" id="meme"></div></div>
+<div class="cat c4"><h2>🎹 Musique</h2><div class="grid" id="music"></div></div>
+<div class="cat c5"><h2>✨ Effets</h2><div class="grid" id="fx"></div></div>
+
+<script>
+let AC;function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume();return AC}
+function tone(f,d=0.2,type='sine',v=0.3,slide=0){let a=ac(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(slide,a.currentTime+d);g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(0.01,a.currentTime+d);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d)}
+function noise(d=0.2,v=0.3,fr=1000){let a=ac(),b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;let s=a.createBufferSource();s.buffer=b;let f=a.createBiquadFilter();f.frequency.value=fr;let g=a.createGain();g.gain.value=v;s.connect(f);f.connect(g);g.connect(a.destination);s.start()}
+function seq(notes,delay=0.12){notes.forEach((n,i)=>setTimeout(()=>tone(n,0.15,'square',0.2),i*delay*1000))}
+
+let sounds={
+drums:[["Kick",()=>tone(120,0.3,'sine',0.5,40)],["Snare",()=>noise(0.15,0.4,2000)],["Hi-Hat",()=>noise(0.05,0.3,8000)],["Clap",()=>{noise(0.1,0.4,1500);setTimeout(()=>noise(0.1,0.4,1500),80)}],["Tom",()=>tone(200,0.3,'sine',0.4,80)],["Crash",()=>noise(0.5,0.3,5000)],["Cowbell",()=>tone(800,0.2,'square',0.2)],["Rim",()=>tone(1200,0.05,'square',0.3)],["Shaker",()=>noise(0.08,0.2,6000)],["Bass Drop",()=>tone(80,0.8,'sine',0.5,30)]],
+game:[["Coin Mario",()=>{tone(988,0.08,'square',0.2);setTimeout(()=>tone(1319,0.3,'square',0.2),80)}],["Game Over",()=>seq([400,350,300,200],0.2)],["Level Up",()=>seq([523,659,784,1046],0.1)],["Jump",()=>tone(300,0.2,'sine',0.3,800)],["Laser",()=>tone(1200,0.3,'sawtooth',0.2,100)],["Explosion",()=>noise(0.6,0.5,500)],["Power Up",()=>seq([440,550,660,880],0.08)],["Hit",()=>{noise(0.1,0.4,1000);tone(200,0.1,'square',0.3)}],["Victory",()=>seq([523,659,784,1046,1318],0.15)],["Fail",()=>tone(300,0.4,'sawtooth',0.25,100)]],
+meme:[["Airhorn",()=>tone(220,0.5,'sawtooth',0.3,220)],["Fart",()=>tone(80,0.4,'sawtooth',0.4,40)],["Cricket",()=>{for(let i=0;i<3;i++)setTimeout(()=>tone(4000,0.05,'square',0.1),i*200)}],["Ding",()=>tone(2000,0.4,'sine',0.3)],["Buzzer",()=>tone(150,0.5,'sawtooth',0.3)],["Sad Trombone",()=>seq([300,280,260,200],0.3)],["Record Scratch",()=>tone(1000,0.2,'sawtooth',0.2,200)],["Boing",()=>tone(200,0.4,'sine',0.3,900)],["Quack",()=>{tone(400,0.1,'sawtooth',0.3);setTimeout(()=>tone(300,0.15,'sawtooth',0.3),100)}],["Evil Laugh",()=>seq([400,350,400,350,500],0.15)]],
+music:[["Do",()=>tone(261,0.3)],["Ré",()=>tone(293,0.3)],["Mi",()=>tone(329,0.3)],["Fa",()=>tone(349,0.3)],["Sol",()=>tone(392,0.3)],["La",()=>tone(440,0.3)],["Si",()=>tone(493,0.3)],["Do Haut",()=>tone(523,0.4)],["Beat 1",()=>seq([261,329,392,523],0.12)],["Beat 2",()=>seq([440,349,293,392],0.12)]],
+fx:[["Alarme",()=>{for(let i=0;i<3;i++)setTimeout(()=>tone(800,0.2,'square',0.25,400),i*300)}],["Sifflet",()=>tone(2500,0.4,'sine',0.2,1800)],["Pluie",()=>noise(0.8,0.15,3000)],["Vent",()=>noise(0.8,0.2,500)],["Tonnerre",()=>noise(0.8,0.5,200)],["Cœur",()=>{tone(60,0.15,'sine',0.5);setTimeout(()=>tone(60,0.15,'sine',0.5),200)}],["Magie",()=>seq([800,1000,1200,1600],0.08)],["Téléphone",()=>{tone(1000,0.2,'sine',0.2);setTimeout(()=>tone(1000,0.2,'sine',0.2),300)}],["Porte",()=>{noise(0.1,0.3,800);setTimeout(()=>tone(150,0.2,'square',0.2),150)}],["Applaus",()=>noise(1,0.3,2000)]]
+};
+for(let k in sounds){let el=document.getElementById(k);sounds[k].forEach(s=>{let b=document.createElement('button');b.textContent=s[0];b.onclick=s[1];el.appendChild(b)})}
+</script></body></html>
