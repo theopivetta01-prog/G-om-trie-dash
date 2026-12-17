@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GEOMETRY DASH</title>
+<style>
+body{margin:0;background:#0f0f1e;color:white;font-family:Arial;text-align:center}
+h1{color:#00ffcc;margin:8px;font-size:26px}
+#score{font-size:20px}
+canvas{background:linear-gradient(#1a1aff,#ff00ff);border:3px solid #00ffcc;border-radius:10px;max-width:95vw}
+#jumpBtn{background:#00ffcc;border:none;width:90%;padding:18px;font-size:22px;font-weight:bold;border-radius:15px;margin:12px}
+#startBtn{background:#ffcc00;border:none;padding:12px 30px;font-size:18px;font-weight:bold;border-radius:20px}
+</style>
+</head>
+<body>
+<h1>🔶 GEOMETRY DASH</h1>
+<div id="score">Score : 0 | Record : 0</div>
+<canvas id="game" width="360" height="240" onclick="jump()"></canvas><br>
+<button id="startBtn" onclick="start()">▶ JOUER</button><br>
+<button id="jumpBtn" onclick="jump()">⬆️ SAUTER - APPUIE ICI</button>
+<p>Appuie pour sauter, évite les piques !</p>
+<script>
+const c=document.getElementById('game');const ctx=c.getContext('2d');
+let player,obstacles,score,record=0,vy=0,ground=200,playing=false,interval,speed=4,spawn=0;
+function start(){player={x:50,y:ground-30,w:30,h:30};obstacles=[];score=0;vy=0;playing=true;document.getElementById('score').innerText='Score : 0 | Record : '+record;clearInterval(interval);interval=setInterval(draw,20);}
+function jump(){if(!playing)return;if(player.y>=ground-30){vy=-11;}}
+document.addEventListener('keydown',e=>{if(e.code==='Space')jump();});
+function draw(){
+ctx.fillStyle='#111';ctx.fillRect(0,0,360,240);
+ctx.fillStyle='#333';ctx.fillRect(0,200,360,40);
+vy+=0.7;player.y+=vy;if(player.y>ground-30){player.y=ground-30;vy=0;}
+spawn++;if(spawn>45){spawn=0;let h=Math.random()>0.5?30:20;obstacles.push({x:360,w:20,h:h});}
+score++;if(score%10==0)document.getElementById('score').innerText='Score : '+Math.floor(score/10)+' | Record : '+record;
+ctx.fillStyle='#00ffcc';ctx.fillRect(player.x,player.y,player.w,player.h);
+ctx.fillStyle='white';ctx.fillRect(player.x+6,player.y+6,8,8);
+ctx.fillStyle='red';
+for(let i=0;i<obstacles.length;i++){let o=obstacles[i];o.x-=speed;ctx.beginPath();ctx.moveTo(o.x,200);ctx.lineTo(o.x+10,200-o.h);ctx.lineTo(o.x+20,200);ctx.fill();
+if(player.x+player.w>o.x+3&&player.x<o.x+17&&player.y+player.h>200-o.h){clearInterval(interval);playing=false;let s=Math.floor(score/10);if(s>record)record=s;alert('💥 BOOM ! Score : '+s+' | Record : '+record);return;}}
+obstacles=obstacles.filter(o=>o.x>-30);
+}
+</script>
+</body>
+</html>
